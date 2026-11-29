@@ -12,24 +12,22 @@
 <body>
   <header id="cabecera" class="cabecera"></header>
 
-  <main>
-    <div class="arriba">
-      <section class="sala">
-        <div class="pared"><span class="cuadro">📊</span><span class="reloj">🕘</span><span class="planta">🪴</span></div>
-        <div id="oficina" class="oficina"></div>
-      </section>
-      <aside id="cuentas" class="cuentas"></aside>
-    </div>
+  <main class="tablero">
+    <section class="sala">
+      <div id="oficina" class="oficina"></div>
+    </section>
 
     <section class="panel">
-      <div class="panel-arriba">
-        <h2>Acciones</h2>
-        <p class="pista">Podéis hacer todas las que queráis mientras quede tiempo y dinero.</p>
-      </div>
+      <h2>Acciones</h2>
+      <p class="pista">Todas las que queráis mientras quede tiempo y dinero.</p>
       <div id="pestanas" class="pestanas"></div>
       <div id="lista-acciones" class="lista-acciones"></div>
-      <div class="pie-panel"><button id="terminar" class="boton">Cerrar el mes ➜</button></div>
     </section>
+
+    <aside class="columna-cuentas">
+      <div id="cuentas" class="cuentas"></div>
+      <button id="terminar" class="boton terminar">Cerrar el mes ➜</button>
+    </aside>
   </main>
 
   <div id="capa" class="capa" hidden>

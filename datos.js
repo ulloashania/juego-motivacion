@@ -3,12 +3,12 @@
 // Para cambiar textos o números del juego, se toca solo este archivo.
 
 const CATEGORIAS = {
-  confort:        { nombre: "Oficina y comodidad",  icono: "🏢", color: "#7aa6c2" },
-  dinero:         { nombre: "Dinero",               icono: "💶", color: "#e0b33a" },
-  flexibilidad:   { nombre: "Tiempo y flexibilidad",icono: "⏰", color: "#7cc08a" },
-  participacion:  { nombre: "Participación",        icono: "🗳️", color: "#e58a5b" },
-  crecimiento:    { nombre: "Crecer en el puesto",  icono: "🌱", color: "#58b5a6" },
-  reconocimiento: { nombre: "Liderazgo",            icono: "⭐", color: "#c97fc4" },
+  confort:        { nombre: "Oficina y comodidad",  icono: "🏢", color: "#86c0e6" },
+  dinero:         { nombre: "Dinero",               icono: "💶", color: "#f6c64f" },
+  flexibilidad:   { nombre: "Tiempo y flexibilidad",icono: "⏰", color: "#94d6a0" },
+  participacion:  { nombre: "Participación",        icono: "🗳️", color: "#ff9f7a" },
+  crecimiento:    { nombre: "Crecer en el puesto",  icono: "🌱", color: "#7fd1c1" },
+  reconocimiento: { nombre: "Liderazgo",            icono: "⭐", color: "#d3a6ec" },
 };
 
 const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];

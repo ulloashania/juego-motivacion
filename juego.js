@@ -82,57 +82,25 @@ function gastar(n, cat) {
 }
 
 // ---------- Dibujos ----------
-function personaje(e, fel, { mesa = true } = {}) {
-  const T = 'stroke="#2b2b2b" stroke-width="2.5" stroke-linejoin="round"';
-  const pelo = e.pelo, piel = e.piel;
-  let atras = "", delante = "";
-  switch (e.peinado) {
-    case "largo":
-      atras = `<path d="M24 50 Q20 16 50 17 Q80 16 76 50 L79 84 Q66 80 66 64 L34 64 Q34 80 21 84 Z" fill="${pelo}" ${T}/>`;
-      delante = `<path d="M26 44 Q28 22 50 22 Q72 22 74 44 Q62 30 46 34 Q34 36 26 44 Z" fill="${pelo}" ${T}/>`; break;
-    case "media":
-      atras = `<path d="M24 52 Q20 16 50 17 Q80 16 76 52 L76 70 L24 70 Z" fill="${pelo}" ${T}/>`;
-      delante = `<path d="M26 44 Q28 22 50 22 Q72 22 74 44 Q60 28 26 44 Z" fill="${pelo}" ${T}/>`; break;
-    case "mono":
-      delante = `<circle cx="50" cy="19" r="10" fill="${pelo}" ${T}/><path d="M26 46 Q26 24 50 24 Q74 24 74 46 Q66 34 50 34 Q34 34 26 46 Z" fill="${pelo}" ${T}/>`; break;
-    case "coleta":
-      atras = `<ellipse cx="78" cy="52" rx="8" ry="16" fill="${pelo}" ${T}/>`;
-      delante = `<path d="M26 46 Q26 22 50 22 Q74 22 74 46 Q64 32 50 31 Q36 32 26 46 Z" fill="${pelo}" ${T}/>`; break;
-    case "rizado":
-      delante = [[30,34],[38,26],[50,23],[62,26],[70,34],[44,30],[56,30]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${pelo}" ${T}/>`).join(""); break;
-    case "pincho":
-      delante = `<path d="M26 45 L27 27 L35 32 L38 18 L47 28 L52 15 L59 28 L67 19 L68 32 L75 29 L74 45 Q62 33 50 33 Q38 33 26 45 Z" fill="${pelo}" ${T}/>`; break;
-    case "gorro":
-      delante = `<path d="M25 42 Q25 15 50 15 Q75 15 75 42 Z" fill="#e2574c" ${T}/><rect x="23" y="36" width="54" height="9" rx="4" fill="#f4f1ea" ${T}/>`; break;
-    default:
-      delante = `<path d="M26 46 Q25 21 50 21 Q75 21 74 46 Q67 31 50 31 Q33 31 26 46 Z" fill="${pelo}" ${T}/>`;
-  }
-  let ojos, boca, extra = "";
-  if (fel >= 75) {
-    ojos = `<path d="M37 49 Q41 44 45 49" fill="none" ${T}/><path d="M55 49 Q59 44 63 49" fill="none" ${T}/>`;
-  } else {
-    ojos = `<circle cx="41" cy="48" r="3.2" fill="#2b2b2b"/><circle cx="59" cy="48" r="3.2" fill="#2b2b2b"/>`;
-  }
-  if (fel >= 65) boca = `<path d="M40 59 Q50 70 60 59 Z" fill="#fff" ${T}/>`;
-  else if (fel >= 45) boca = `<path d="M42 61 Q50 65 58 61" fill="none" ${T}/>`;
-  else if (fel >= 25) boca = `<path d="M42 63 L58 63" fill="none" ${T}/>`;
-  else boca = `<path d="M41 66 Q50 57 59 66" fill="none" ${T}/>`;
-  if (fel >= 65) extra += `<circle cx="34" cy="57" r="4" fill="#ff8a8a" opacity=".55"/><circle cx="66" cy="57" r="4" fill="#ff8a8a" opacity=".55"/>`;
-  if (fel < 25) extra += `<path d="M35 41 L45 44 M65 41 L55 44" ${T}/><path d="M74 40 Q78 47 74 50 Q70 47 74 40 Z" fill="#8fd3ff" ${T}/>`;
-  const cuerpo = `<path d="M17 112 Q17 79 50 77 Q83 79 83 112 Z" fill="${e.ropa}" ${T}/>
-    <rect x="44" y="68" width="12" height="12" fill="${piel}" ${T}/>`;
-  const cabeza = `${atras}<circle cx="50" cy="48" r="24" fill="${piel}" ${T}/>${delante}${ojos}${boca}${extra}`;
-  const escritorio = mesa ? `<rect x="33" y="85" width="34" height="19" rx="2" fill="#d9dde3" ${T}/><circle cx="50" cy="94" r="2.5" fill="#b8bec7"/>
-    <rect x="4" y="102" width="92" height="26" rx="3" fill="#c8935a" ${T}/><path d="M4 110 H96" stroke="#a87443" stroke-width="2"/>` : "";
-  return `<svg viewBox="0 0 100 ${mesa ? 130 : 112}" class="pj" aria-hidden="true">${cuerpo}${cabeza}${escritorio}</svg>`;
+// Dibujos de Charles: cada persona tiene 5 caras, de enfadada (1) a feliz (5), según su felicidad.
+const CARAS = ["1-enfadada", "2-preocupada", "3-normal", "4-contenta", "5-feliz"];
+const cara = fel => fel >= 75 ? 4 : fel >= 60 ? 3 : fel >= 40 ? 2 : fel >= 20 ? 1 : 0;
+const dibujo = (e, n) => `assets/empleados/${e.id}-${CARAS[n]}.png`;
+function personaje(e, fel) {
+  return `<img src="${dibujo(e, cara(fel))}" class="pj" alt="">`;
 }
+// Carga todas las caras al principio para que no parpadeen al cambiar de humor.
+EMPLEADOS.forEach(e => CARAS.forEach((_, n) => { new Image().src = dibujo(e, n); }));
 
 function sillaVacia() {
-  return `<svg viewBox="0 0 100 130" class="pj" aria-hidden="true">
-    <rect x="30" y="60" width="40" height="40" rx="8" fill="#9aa3ad" stroke="#2b2b2b" stroke-width="2.5"/>
-    <rect x="4" y="102" width="92" height="26" rx="3" fill="#c8935a" stroke="#2b2b2b" stroke-width="2.5"/>
-    <rect x="58" y="90" width="22" height="12" fill="#f4f1ea" stroke="#2b2b2b" stroke-width="2" transform="rotate(-8 69 96)"/></svg>`;
+  return `<img src="assets/oficina/silla-vacia.png" class="pj" alt="">`;
 }
+// Iconos de Charles (assets/iconos)
+const icono = (nombre, clase = "ico") => `<img src="assets/iconos/${nombre}.png" class="${clase}" alt="">`;
+const ICONO_CAT = { confort: "oficina", dinero: "dinero", flexibilidad: "tiempo", participacion: "participacion", crecimiento: "crecer", reconocimiento: "liderazgo" };
+const iconoCat = id => icono(ICONO_CAT[id]);
+// Icono de cada acción (assets/acciones/<id>.png); si faltara, se ve su emoji.
+const iconoAccion = a => `<img src="assets/acciones/${a.id}.png" class="ico-accion" alt="" onerror="this.replaceWith('${a.icono}')">`;
 
 // ---------- Gráficos (SVG sencillo, sin librerías) ----------
 const MES_CORTO = MESES.map(m => m.slice(0, 3));
@@ -217,34 +185,33 @@ function pintarTodo() { pintarCabecera(); pintarOficina(); pintarCuentas(); pint
 
 function pintarCabecera() {
   const media = felicidadMedia();
-  const estacion = [12, 1, 2].includes(j.mes) ? "❄️" : [6, 7, 8].includes(j.mes) ? "☀️" : [3, 4, 5].includes(j.mes) ? "🌸" : "🍂";
+  const estacion = icono([12, 1, 2].includes(j.mes) ? "invierno" : [6, 7, 8].includes(j.mes) ? "verano" : [3, 4, 5].includes(j.mes) ? "primavera" : "otono", "estacion");
   $("#cabecera").innerHTML = `
     <div class="marca">${logo()}<div><b>${EMPRESA.nombre}</b><small>${EMPRESA.lema}</small></div></div>
-    <div class="mes"><span class="estacion">${estacion}</span><div><b>${MESES[j.mes - 1]}</b><small>Mes ${j.mes} de 12</small></div></div>
+    <div class="mes">${estacion}<div><b>${MESES[j.mes - 1]}</b><small>Mes ${j.mes} de 12</small></div></div>
     <div class="crono" id="crono"><small>Tiempo del mes</small><b>—</b><button type="button" aria-label="Pausar o seguir">⏸</button></div>
-    <div class="indicador"><small>Felicidad del equipo</small><div class="fila">${emojiFel(media)} <b>${media}%</b></div>${barra(media, 100, colorFel(media))}</div>
-    <div class="indicador"><small>Productividad</small><div class="fila">⚙️ <b>${productividad()}%</b></div>${barra(productividad())}</div>
-    <div class="indicador"><small>Caja</small><div class="fila">💶 <b class="${j.dinero < 0 ? "rojo" : ""}">${euros(j.dinero)}</b></div>
+    <div class="indicador"><small>Felicidad del equipo</small><div class="fila">${icono("felicidad")} <b>${media}%</b></div>${barra(media, 100, colorFel(media))}</div>
+    <div class="indicador"><small>Productividad</small><div class="fila">${icono("productividad")} <b>${productividad()}%</b></div>${barra(productividad())}</div>
+    <div class="indicador"><small>Caja</small><div class="fila">${icono("caja")} <b class="${j.dinero < 0 ? "rojo" : ""}">${euros(j.dinero)}</b></div>
       <small class="sub">${j.presentes().length} de ${EMPLEADOS.length} en el equipo</small></div>`;
   $("#crono button").onclick = () => { if (!crono) return; j.pausado = !j.pausado; pintarCrono(); };
   pintarCrono();
 }
 
 function logo() {
-  return `<svg viewBox="0 0 60 40" class="logo-svg" aria-hidden="true"><ellipse cx="30" cy="22" rx="24" ry="13" fill="#d98b3a" stroke="#2b2b2b" stroke-width="3"/>
-    <ellipse cx="24" cy="18" rx="8" ry="3" fill="#f2b36b"/><circle cx="18" cy="26" r="1.6" fill="#8a4f1c"/><circle cx="34" cy="28" r="1.6" fill="#8a4f1c"/><circle cx="40" cy="20" r="1.6" fill="#8a4f1c"/></svg>`;
+  return `<img src="assets/logo.png" class="logo-svg" alt="">`;
 }
 
 function pintarOficina() {
   $("#oficina").innerHTML = j.empleados.map(e => {
-    if (!e.presente) return `<div class="puesto vacio">${sillaVacia()}<div class="nombre">${e.nombre}</div><small>Se fue de la empresa</small></div>`;
+    if (!e.presente) return `<div class="puesto vacio">${sillaVacia()}<div class="placa"><div class="nombre">${e.nombre}</div><small>Se fue de la empresa</small></div></div>`;
     const f = j.fel(e);
     return `<button class="puesto" data-id="${e.id}" aria-label="Ver la ficha de ${e.nombre}">
       <span class="globo" id="globo-${e.id}"></span>
       ${personaje(e, f)}
-      <div class="nombre">${e.nombre} <span>${emojiFel(f)}</span></div>
+      <div class="placa"><div class="nombre">${e.nombre} <span>${emojiFel(f)}</span></div>
       <small>${e.puesto}</small>
-      ${barra(f, 100, colorFel(f))}
+      ${barra(f, 100, colorFel(f))}</div>
     </button>`;
   }).join("");
   document.querySelectorAll(".puesto[data-id]").forEach(b => (b.onclick = () => abrirFicha(b.dataset.id)));
@@ -267,7 +234,7 @@ function pintarCuentas() {
   const { resultado, html } = filasCuentas(ingresosMes(), j.ingresoExtraMes, j.gastoMes);
   const cajaPrevista = j.dinero + ingresosMes() - GASTOS_FIJOS - j.costeMensual;
   const datos = j.historial.map(h => ({ mes: h.mes, valor: h.caja }));
-  $("#cuentas").innerHTML = `<h2>💶 Las cuentas</h2>
+  $("#cuentas").innerHTML = `<h2>${icono("caja")} Las cuentas</h2>
     <div class="caja-grande"><small>Caja ahora</small><b class="${j.dinero < 0 ? "rojo" : ""}">${euros(j.dinero)}</b>
       <small>Al cerrar ${MESES[j.mes - 1].toLowerCase()} tendréis unos <b>${euros(cajaPrevista)}</b></small></div>
     <h3>Este mes (previsto)</h3>${html}
@@ -277,14 +244,14 @@ function pintarCuentas() {
 let pestana = "confort";
 function pintarAcciones() {
   $("#pestanas").innerHTML = Object.entries(CATEGORIAS).map(([id, c]) =>
-    `<button class="pestana ${id === pestana ? "activa" : ""}" data-cat="${id}" style="--c:${c.color}">${c.icono} ${c.nombre}</button>`).join("");
+    `<button class="pestana ${id === pestana ? "activa" : ""}" data-cat="${id}" style="--c:${c.color}">${iconoCat(id)} ${c.nombre}</button>`).join("");
   document.querySelectorAll(".pestana").forEach(b => (b.onclick = () => { pestana = b.dataset.cat; pintarAcciones(); }));
 
   const boton = a => {
     const motivo = porQueNoSePuede(a);
     const precio = [a.coste ? euros(a.coste) : "", a.costeMensual ? `+${euros(a.costeMensual)}/mes` : ""].filter(Boolean).join(" ") || "Gratis";
     return `<button class="accion" data-id="${a.id}" ${motivo ? "disabled" : ""} style="--c:${CATEGORIAS[a.cat].color}">
-      <span class="icono">${a.icono}</span>
+      <span class="icono">${iconoAccion(a)}</span>
       <span class="texto"><b>${a.nombre}</b>${motivo ? `<small>${motivo}</small>` : ""}</span>
       <span class="precio">${precio}</span></button>`;
   };
@@ -350,7 +317,7 @@ function usarAccion(a) {
 }
 
 function elegirPersona(a) {
-  ventana(`<h2>${a.icono} ${a.nombre}</h2><p>¿Con quién?</p>
+  ventana(`<h2>${iconoAccion(a)} ${a.nombre}</h2><p>¿Con quién?</p>
     <div class="elegir">${j.presentes().map(e => { const m = porQueNoSePuede(a, e);
       return `<button class="mini" data-id="${e.id}" ${m ? "disabled" : ""}>${personaje(e, j.fel(e), { mesa: false })}<b>${e.nombre}</b><small>${m || `${emojiFel(j.fel(e))} ${j.fel(e)}%`}</small></button>`; }).join("")}</div>
     <div class="botones"><button class="boton secundario" id="cancelar">Cancelar</button></div>`);
@@ -364,7 +331,7 @@ function ejecutarAccion(a, e) {
   else { j.hechas.add(a.id); j.usadasMes.add(a.id); }
   const { texto, cambios } = aplicar(() => a.hacer(j, e));
   pintarTodo(); mostrarGlobos(cambios);
-  ventana(`<h2>${a.icono} ${a.nombre}${e ? ` · ${e.nombre}` : ""}</h2><p class="grande">${texto}</p>${textoCambios(cambios)}
+  ventana(`<h2>${iconoAccion(a)} ${a.nombre}${e ? ` · ${e.nombre}` : ""}</h2><p class="grande">${texto}</p>${textoCambios(cambios)}
     <div class="leccion"><b>💡 Lo que dice la teoría</b>${a.leccion}</div>
     <div class="botones"><button class="boton" id="vale">¡Vale!</button></div>`);
   $("#vale").onclick = cerrarVentana;
@@ -379,9 +346,9 @@ function abrirFicha(id) {
       <p>Felicidad: ${emojiFel(f)} <b>${f}%</b></p>${barra(f, 100, colorFel(f))}
       <p class="motiva">Lo que más le motiva: ${motiva}</p></div></div>
     <h3>¿Qué hacéis con ${e.nombre}?</h3>
-    ${porCat.map(([c, lista]) => `<h4 class="grupo-ficha">${CATEGORIAS[c].icono} ${CATEGORIAS[c].nombre}</h4><div class="acciones-ficha">${lista.map(a => { const m = porQueNoSePuede(a, e);
+    ${porCat.map(([c, lista]) => `<h4 class="grupo-ficha">${iconoCat(c)} ${CATEGORIAS[c].nombre}</h4><div class="acciones-ficha">${lista.map(a => { const m = porQueNoSePuede(a, e);
       const precio = [a.coste ? euros(a.coste) : "", a.costeMensual ? `+${euros(a.costeMensual)}/mes` : ""].filter(Boolean).join(" ") || "Gratis";
-      return `<button class="accion" data-id="${a.id}" ${m ? "disabled" : ""} style="--c:${CATEGORIAS[a.cat].color}"><span class="icono">${a.icono}</span>
+      return `<button class="accion" data-id="${a.id}" ${m ? "disabled" : ""} style="--c:${CATEGORIAS[a.cat].color}"><span class="icono">${iconoAccion(a)}</span>
       <span class="texto"><b>${a.nombre}</b>${m ? `<small>${m}</small>` : ""}</span><span class="precio">${precio}</span></button>`; }).join("")}</div>`).join("")}
     <div class="botones"><button class="boton secundario" id="cerrar">Cerrar</button></div>`, "grande-v");
   document.querySelectorAll(".acciones-ficha .accion").forEach(b => (b.onclick = () => ejecutarAccion(ACCIONES.find(a => a.id === b.dataset.id), e)));
@@ -524,11 +491,11 @@ function informeFinal(quiebra) {
   pararCrono(); pintarCrono();
   const H = j.historial, media = felicidadMedia(), quedan = j.presentes().length;
   let medalla, titulo;
-  if (quiebra) { medalla = "💸"; titulo = "La empresa ha quebrado"; }
-  else if (media >= 72 && quedan === EMPLEADOS.length) { medalla = "🏆"; titulo = "¡Líderes de 10!"; }
-  else if (media >= 60) { medalla = "🥈"; titulo = "Buenos líderes"; }
-  else if (media >= 45) { medalla = "🥉"; titulo = "Vais por buen camino"; }
-  else { medalla = "😓"; titulo = "Equipo quemado"; }
+  if (quiebra) { medalla = "quiebra"; titulo = "La empresa ha quebrado"; }
+  else if (media >= 72 && quedan === EMPLEADOS.length) { medalla = "trofeo"; titulo = "¡Líderes de 10!"; }
+  else if (media >= 60) { medalla = "plata"; titulo = "Buenos líderes"; }
+  else if (media >= 45) { medalla = "bronce"; titulo = "Vais por buen camino"; }
+  else { medalla = "quemado"; titulo = "Equipo quemado"; }
 
   const suma = k => H.reduce((s, h) => s + h[k], 0);
   const ingresos = suma("ingresos"), gastos = suma("gastos"), beneficio = j.dinero - DINERO_INICIAL;
@@ -562,7 +529,7 @@ function informeFinal(quiebra) {
 
   const k = v => (v / 1000).toLocaleString("es-ES") + " k";
   const maxGasto = Math.max(...Object.values(j.gastoCat), 1), maxUsos = Math.max(...Object.values(j.usos), 1);
-  ventana(`<div class="final"><div class="medalla">${medalla}</div><h2>${titulo}</h2><p>El año de ${EMPRESA.nombre} en números.</p>
+  ventana(`<div class="final"><img class="medalla" src="assets/medallas/${medalla}.png" alt=""><h2>${titulo}</h2><p>El año de ${EMPRESA.nombre} en números.</p>
     <div class="kpis">
       <div><small>Beneficio del año</small><b class="${beneficio >= 0 ? "sube" : "baja"}">${beneficio >= 0 ? "+" : ""}${euros(beneficio)}</b></div>
       <div><small>Ingresos totales</small><b>${euros(ingresos)}</b></div>
@@ -590,9 +557,9 @@ function informeFinal(quiebra) {
 
     <div class="graficos">
       <div class="grafico"><h4>Dinero invertido en cada tipo de acción</h4><div class="usos">${Object.entries(CATEGORIAS).map(([id, c]) =>
-        `<div class="uso"><span>${c.icono} ${c.nombre}</span><div class="barra"><span style="width:${(j.gastoCat[id] / maxGasto) * 100}%;background:${AZUL}"></span></div><b>${euros(j.gastoCat[id])}</b></div>`).join("")}</div></div>
+        `<div class="uso"><span>${iconoCat(id)} ${c.nombre}</span><div class="barra"><span style="width:${(j.gastoCat[id] / maxGasto) * 100}%;background:${AZUL}"></span></div><b>${euros(j.gastoCat[id])}</b></div>`).join("")}</div></div>
       <div class="grafico"><h4>Número de acciones de cada tipo</h4><div class="usos">${Object.entries(CATEGORIAS).map(([id, c]) =>
-        `<div class="uso"><span>${c.icono} ${c.nombre}</span><div class="barra"><span style="width:${(j.usos[id] / maxUsos) * 100}%;background:${AZUL}"></span></div><b>${j.usos[id]}</b></div>`).join("")}</div></div>
+        `<div class="uso"><span>${iconoCat(id)} ${c.nombre}</span><div class="barra"><span style="width:${(j.usos[id] / maxUsos) * 100}%;background:${AZUL}"></span></div><b>${j.usos[id]}</b></div>`).join("")}</div></div>
     </div>
 
     <details class="tabla-datos"><summary>Ver los datos mes a mes</summary>

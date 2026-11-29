@@ -5,7 +5,13 @@
 - [ ] Ponerle el estilo cómic definitivo
   Shania: «un jueguito así 2D, comiquito, donde tú eres el manager y tienes empleados».
   - [ ] Pedir a Charles las ilustraciones de los 6 empleados y la oficina
+  - [x] Logo de Croqueta Labs y los 6 empleados con 5 caras cada uno, estilo cartoon como la croqueta (hecha 29/11/2026, Claude)
+  - [x] Pedir a Charles el fondo de la oficina, la silla vacía, los iconos de las 6 categorías y las medallas del final (hecha 29/11/2026, Claude)
+  - [x] Colores cálidos a juego con la croqueta (hecha 29/11/2026, Claude)
+  - [x] Iconos propios para las 39 acciones (hecha 29/11/2026, Claude)
   - [ ] Cambiar los dibujos sencillos por las ilustraciones
+  - [x] Ordenar la pantalla antes de los dibujos: acciones a la izquierda, oficina en el centro, cuentas a la derecha, todo sin bajar (hecha 29/11/2026, Claude)
+  Para Shania: mirar el orden nuevo y aprobar la lista de dibujos para Charles
 - [ ] Ajustar contenido y dificultad con lo que digan Isabella y Shania
 - [ ] Tercera versión con lo que dijeron Shania e Isabella al jugar un año entero
   Shania: «deberíamos tener libertad de acciones… un panel más que explique esa parte del dinero… unos grafiquillos, un análisis más profundo… todo lo que se puede hacer por equipo se puede hacer también individual… darle un nombre, un tipo de negocio».
