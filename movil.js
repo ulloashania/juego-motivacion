@@ -48,11 +48,13 @@ function votar(i) {
 
 const caraEmp = e => `assets/empleados/${e.id}-${e.cara}.png`;
 
+let animada = null;
 function htmlVotacion() {
   if (!votacion) return "";
   const mio = votos[votacion.id];
   if (!votacion.abierta) return votacion.resultado ? `<section class="tarjeta resultado"><small>Última votación</small><b>${esc(votacion.resultado)}</b></section>` : "";
-  return `<section class="tarjeta votacion">
+  const nueva = votacion.id !== animada; animada = votacion.id; // la tarjeta entra con animación solo la primera vez
+  return `<section class="tarjeta votacion ${nueva ? "nueva" : ""}">
     <div class="cabeza">${votacion.icono ? `<img src="${esc(votacion.icono)}" alt="">` : ""}<div><small>${votacion.tipo === "situacion" ? "Situación del mes" : "Propuesta"}</small><h2>${esc(votacion.titulo)}</h2></div>
       <div class="reloj ${votacion.restante <= 5 ? "poco" : ""}">${Math.max(0, votacion.restante)}</div></div>
     <p>${esc(votacion.texto)}</p>
@@ -94,8 +96,18 @@ function htmlFinal() {
     <p class="pista">Mira la pantalla grande para ver el informe completo.</p></section>`;
 }
 
+let ultimaClave = "";
 function pintar() {
   if (!uid) return;
+  // Si solo ha cambiado la cuenta atrás, se cambia el número y nada más (si no, la tarjeta parpadea cada segundo)
+  const clave = JSON.stringify([estado, personal, { ...votacion, restante: 0 }, votacion && votos[votacion.id]]);
+  const reloj = document.querySelector(".votacion .reloj");
+  if (clave === ultimaClave && reloj && votacion?.abierta) {
+    reloj.textContent = Math.max(0, votacion.restante);
+    reloj.classList.toggle("poco", votacion.restante <= 5);
+    return;
+  }
+  ultimaClave = clave;
   if (estado.fase === "fin") return ($("#app").innerHTML = htmlFinal());
   const espera = estado.fase !== "jugando" ? `<section class="tarjeta"><h2>¡Ya estás dentro, ${esc(nombre)}! 🎉</h2><p>Espera a que empiece la partida en la pantalla grande.</p></section>` : "";
   const nada = estado.fase === "jugando" && !votacion?.abierta ? `<p class="pista centro">Cuando haya que decidir algo, aparecerá aquí.</p>` : "";

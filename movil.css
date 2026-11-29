@@ -34,7 +34,8 @@ main { padding: 14px; max-width: 520px; margin: 0 auto; display: grid; gap: 14px
 .sala b { font-size: 1.3em; letter-spacing: .15em; }
 
 /* Votación */
-.votacion { border-color: var(--acento); box-shadow: 4px 4px 0 var(--acento); animation: entra .35s ease-out; }
+.votacion { border-color: var(--acento); box-shadow: 4px 4px 0 var(--acento); }
+.votacion.nueva { animation: entra .35s ease-out; }
 @keyframes entra { from { transform: scale(.94); opacity: 0; } }
 .votacion .cabeza { display: flex; gap: 10px; align-items: center; }
 .votacion .cabeza img { width: 64px; height: 64px; object-fit: contain; flex: none; }
