@@ -29,8 +29,8 @@
   - [x] Sala con QR y código, y página del móvil para entrar con el nombre (hecha 29/11/2026, Claude)
   - [x] Votar las acciones que propone Isabella y la situación de cada mes (hecha 29/11/2026, Claude)
   - [x] Resultado personal de cada alumno: la partida con lo que votó él, comparada con la de la clase (hecha 29/11/2026, Claude)
-  - [ ] Conectar con Firebase para que funcione con móviles de verdad
-  Para Shania: aceptar las condiciones de Firebase y probarlo con dos o tres móviles
+  - [x] Conectar con Firebase para que funcione con móviles de verdad (hecha 30/11/2026, Claude)
+  Para Shania: probarlo con dos o tres móviles
 
 ## Shania
 
