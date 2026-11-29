@@ -4,7 +4,7 @@
 
 - [ ] Ponerle el estilo cómic definitivo
   Shania: «un jueguito así 2D, comiquito, donde tú eres el manager y tienes empleados».
-  - [ ] Pedir a Charles las ilustraciones de los 8 empleados y la oficina
+  - [ ] Pedir a Charles las ilustraciones de los 6 empleados y la oficina
   - [ ] Cambiar los dibujos sencillos por las ilustraciones
 - [ ] Ajustar contenido y dificultad con lo que digan Isabella y Shania
 - [ ] Segunda versión para jugar entre toda la clase
@@ -17,7 +17,7 @@
 
 ## Shania
 
-- [ ] Probar el primer prototipo y decir qué cambiarías (abrir `index.html`)
+- [x] Probar el primer prototipo y decir qué cambiarías (abrir `index.html`) (hecha 29/11/2026, Shania)
 - [ ] Enseñárselo a Isabella y pasarle sus comentarios
 - [ ] Preguntar a Isabella cuándo es la clase
 - [ ] Decidir: ¿cómo se llama el juego?
