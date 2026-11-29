@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¡Jefe por un año! · Simulación de motivación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header id="cabecera" class="cabecera"></header>
+
+  <main>
+    <section class="sala">
+      <div class="pared"><span class="cuadro">📊</span><span class="reloj">🕘</span><span class="planta">🪴</span></div>
+      <div id="oficina" class="oficina"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-arriba">
+        <h2>Tus acciones del mes</h2>
+        <div id="puntos" class="puntos"></div>
+      </div>
+      <div id="pestanas" class="pestanas"></div>
+      <div id="lista-acciones" class="lista-acciones"></div>
+      <div class="pie-panel"><button id="terminar" class="boton">Terminar el mes ➜</button></div>
+    </section>
+  </main>
+
+  <div id="capa" class="capa" hidden>
+    <div id="ventana" class="ventana" role="dialog" aria-modal="true">
+      <div id="ventana-contenido"></div>
+    </div>
+  </div>
+
+  <script src="datos.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>
