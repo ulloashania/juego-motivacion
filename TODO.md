@@ -7,12 +7,6 @@
   - [ ] Pedir a Charles las ilustraciones de los 6 empleados y la oficina
   - [ ] Cambiar los dibujos sencillos por las ilustraciones
 - [ ] Ajustar contenido y dificultad con lo que digan Isabella y Shania
-- [ ] Segunda versión para jugar entre toda la clase
-  Shania: «la idea es jugarlo en conjunto toda la clase… 20 minutos y una clase de 30 personas».
-  - [x] Startup más pequeña: 6 personas en vez de 8 (hecha 29/11/2026, Claude)
-  - [x] Que las situaciones del mes tengan en cuenta lo que ya se hizo antes (hecha 29/11/2026, Claude)
-  - [x] 2 minutos por mes, 24 minutos en total (hecha 29/11/2026, Claude)
-  Para Shania: probarla en el proyector o en Sam y decir si las 2 acciones por mes encajan con el reloj
 - [ ] Tercera versión con lo que dijeron Shania e Isabella al jugar un año entero
   Shania: «deberíamos tener libertad de acciones… un panel más que explique esa parte del dinero… unos grafiquillos, un análisis más profundo… todo lo que se puede hacer por equipo se puede hacer también individual… darle un nombre, un tipo de negocio».
   - [x] Acciones sin límite por mes: manda el reloj (hecha 29/11/2026, Claude)
@@ -27,7 +21,7 @@
 ## Shania
 
 - [x] Probar el primer prototipo y decir qué cambiarías (abrir `index.html`) (hecha 29/11/2026, Shania)
-- [ ] Enseñárselo a Isabella y pasarle sus comentarios
+- [x] Enseñárselo a Isabella y pasarle sus comentarios (hecha 29/11/2026, Shania)
 - [ ] Preguntar a Isabella cuándo es la clase
 - [ ] Decidir: ¿cómo se llama la empresa del juego?
   Opciones: Croqueta Labs
@@ -39,6 +33,11 @@
 
 ## Hecho
 
+- [x] Segunda versión para jugar entre toda la clase (hecha 29/11/2026, Claude)
+  Shania: «la idea es jugarlo en conjunto toda la clase… 20 minutos y una clase de 30 personas».
+  - [x] Startup más pequeña: 6 personas en vez de 8 (hecha 29/11/2026, Claude)
+  - [x] Que las situaciones del mes tengan en cuenta lo que ya se hizo antes (hecha 29/11/2026, Claude)
+  - [x] 2 minutos por mes, 24 minutos en total (hecha 29/11/2026, Claude)
 - [x] Leer el tema 20 de la clase y diseñar el juego (hecha 29/11/2026, Claude)
 - [x] Primer prototipo jugable: 8 empleados, 12 situaciones, 21 acciones e informe final con preguntas para la clase (hecha 29/11/2026, Claude)
 
