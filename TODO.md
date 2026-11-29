@@ -13,6 +13,15 @@
   - [x] Que las situaciones del mes tengan en cuenta lo que ya se hizo antes (hecha 29/11/2026, Claude)
   - [x] 2 minutos por mes, 24 minutos en total (hecha 29/11/2026, Claude)
   Para Shania: probarla en el proyector o en Sam y decir si las 2 acciones por mes encajan con el reloj
+- [ ] Tercera versión con lo que dijeron Shania e Isabella al jugar un año entero
+  Shania: «deberíamos tener libertad de acciones… un panel más que explique esa parte del dinero… unos grafiquillos, un análisis más profundo… todo lo que se puede hacer por equipo se puede hacer también individual… darle un nombre, un tipo de negocio».
+  - [x] Acciones sin límite por mes: manda el reloj (hecha 29/11/2026, Claude)
+  - [x] Acciones individuales (sueldo, bono, ascenso, teletrabajo, equipo de trabajo…) y más acciones de cada tipo (hecha 29/11/2026, Claude)
+  - [x] Empresa con nombre y negocio: Croqueta Labs (hecha 29/11/2026, Claude)
+  - [x] Panel de cuentas siempre visible (hecha 29/11/2026, Claude)
+  - [x] Informe final con indicadores, gráficos y análisis (hecha 29/11/2026, Claude)
+  - [x] Más situaciones que cambian según lo hecho antes (hecha 29/11/2026, Claude)
+  Para Shania: jugar otro año y decir qué tal
 - [ ] Publicar el juego con un enlace y un QR para la clase
 
 ## Shania
@@ -20,8 +29,8 @@
 - [x] Probar el primer prototipo y decir qué cambiarías (abrir `index.html`) (hecha 29/11/2026, Shania)
 - [ ] Enseñárselo a Isabella y pasarle sus comentarios
 - [ ] Preguntar a Isabella cuándo es la clase
-- [ ] Decidir: ¿cómo se llama el juego?
-  Opciones: ¡Jefe por un año!
+- [ ] Decidir: ¿cómo se llama la empresa del juego?
+  Opciones: Croqueta Labs
 - [ ] Añadir este repo a Hive (github.com/settings/installations → Hive Ricardo → Select repositories → juego-motivacion)
 
 ## Ricardo

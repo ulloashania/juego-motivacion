@@ -1,6 +1,6 @@
 # Juego de motivación (para la clase de Isabella)
 
-Simulación en 2D, estilo cómic, para que los alumnos de Isabella (prima de Shania, con dos L) practiquen el tema 20 de Administración de la Empresa: «Técnicas modernas de motivación y gestión de recursos humanos». Se juega entre toda la clase (unas 30 personas) en el proyector: la clase dirige una startup de 6 personas durante 12 meses. Cada mes dura 2 minutos (24 minutos en total) y tiene una situación más 2 acciones.
+Simulación en 2D, estilo cómic, para que los alumnos de Isabella (prima de Shania, con dos L) practiquen el tema 20 de Administración de la Empresa: «Técnicas modernas de motivación y gestión de recursos humanos». Se juega entre toda la clase (unas 30 personas) en el proyector: la clase dirige **Croqueta Labs** (una startup con una app de croquetas caseras a domicilio, nombre y textos en `EMPRESA` de `datos.js`) con 6 empleados durante 12 meses. Cada mes dura 2 minutos (24 minutos en total): una situación y todas las acciones que quieran mientras haya tiempo y dinero (cada acción, una vez al mes con cada persona).
 
 Proyecto personal de Shania (no de Gorditos SL). Si Ricardo se apunta más adelante, se le invita al repo y se añade su sección.
 
@@ -17,7 +17,10 @@ Proyecto personal de Shania (no de Gorditos SL). Si Ricardo se apunta más adela
   - El bono por objetivos solo es justo si antes se han fijado objetivos con cada persona.
   - Las situaciones del mes tienen `variantes` que leen lo ya hecho (si ya hay aire acondicionado, en julio se rompe en vez de pedir ponerlo). Toda situación nueva debe tener en cuenta las acciones que la contradigan.
   - Si se acaba el tiempo sin decidir, se aplica la última opción de la situación.
-- Dificultad: constantes al principio de `juego.js` (`SEGUNDOS_POR_MES`, `FUERZA`, `GASTOS_FIJOS`, `PRODUCE_POR_PERSONA`).
+- Casi todo lo que se puede hacer para el equipo se puede hacer también con una sola persona (`personal: true`), porque cada una quiere cosas distintas.
+- Es una clase de Administración y Dirección de Empresas: el panel de cuentas (ventas, gastos fijos, gastos mensuales añadidos, gasto en acciones, resultado y caja) se ve siempre, y el informe final trae indicadores, gráficos y análisis.
+- Gráficos: SVG hecho a mano en `juego.js`, sin librerías. Azul `#2a78d6` y naranja `#eb6834` (paleta validada de la skill dataviz).
+- Dificultad: constantes al principio de `juego.js` (`SEGUNDOS_POR_MES`, `FUERZA`, `FUERZA_PERSONAL`, `GASTOS_FIJOS`, `PRODUCE_POR_PERSONA`). Se comprobó simulando cientos de partidas: jugar al azar deja al equipo en torno al 60 %, jugar bien en torno al 70 %, solo dinero arruina la empresa y no hacer nada vacía la plantilla.
 
 ## Tareas en Hive
 

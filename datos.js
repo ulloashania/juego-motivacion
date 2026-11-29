@@ -13,7 +13,7 @@ const CATEGORIAS = {
 
 const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
-// Una startup pequeña de 6 personas.
+// El equipo de Croqueta Labs: 6 personas.
 // necesidades: cuánto le importa cada cosa (0.5 = poco, 1 = normal, 2 = muchísimo)
 const EMPLEADOS = [
   { id: "lucia", nombre: "Lucía", edad: 38, puesto: "Finanzas",
@@ -42,11 +42,21 @@ const EMPLEADOS = [
     necesidades: { confort: 0.8, dinero: 2, flexibilidad: 0.7, participacion: 0.8, crecimiento: 1.2, reconocimiento: 1.6 } },
 ];
 
+// ---------- LA EMPRESA ----------
+const EMPRESA = {
+  nombre: "Croqueta Labs",
+  lema: "Croquetas de la abuela, a un clic",
+  descripcion: "una startup con una app que lleva croquetas caseras a domicilio",
+};
+
 // ---------- ACCIONES DEL MENÚ ----------
-// personal: hay que elegir a una persona. unaVez: solo se puede hacer una vez.
+// personal: hay que elegir a una persona (si no, es para todo el equipo).
+// unaVez: solo se puede hacer una vez (si es personal, una vez por persona).
+// costeMensual: lo que se suma a los gastos fijos de cada mes a partir de ahora.
+// Cada acción se puede hacer como mucho una vez al mes (con cada persona, si es personal).
 // hacer(j, emp) aplica el efecto y devuelve el texto que se ve.
 const ACCIONES = [
-  // Oficina y comodidad (factores de higiene)
+  // ===== Oficina y comodidad (factores de higiene) =====
   { id: "aire", cat: "confort", icono: "❄️", nombre: "Poner aire acondicionado", coste: 3000, unaVez: true,
     hacer: j => { j.flags.aire = true; j.efecto("todos", "confort", 6); return "Se acabó sudar en verano."; },
     leccion: "La comodidad evita quejas, pero no hace que nadie se esfuerce más. Herzberg lo llama factor de higiene." },
@@ -56,8 +66,21 @@ const ACCIONES = [
   { id: "cafetera", cat: "confort", icono: "☕", nombre: "Comprar cafetera y café", coste: 400, unaVez: true,
     hacer: j => { j.flags.cafetera = true; j.efecto("todos", "confort", 4); j.efecto("todos", "participacion", 1); return "La cafetera se convierte en el punto de encuentro."; },
     leccion: "Detalles pequeños que hacen el día más agradable. Ayudan, pero no sustituyen a lo demás." },
+  { id: "descanso", cat: "confort", icono: "🛋️", nombre: "Zona de descanso con sofás y plantas", coste: 1500, unaVez: true,
+    hacer: j => { j.efecto("todos", "confort", 5); j.efecto("todos", "participacion", 2); return "Un rincón para desconectar y charlar un rato."; },
+    leccion: "Un buen entorno de trabajo reduce el estrés, aunque por sí solo no motiva." },
+  { id: "fruta", cat: "confort", icono: "🍎", nombre: "Fruta y snacks gratis", coste: 0, costeMensual: 150, unaVez: true,
+    hacer: j => { j.costeMensual += 150; j.efecto("todos", "confort", 4); return "Fruta fresca cada lunes. Costará 150 € al mes."; },
+    leccion: "Otro factor de higiene: se agradece, pero a las pocas semanas se da por hecho." },
+  { id: "equipo", cat: "confort", icono: "💻", nombre: "Mejorarle el equipo de trabajo", coste: 800, personal: true, unaVez: true,
+    hacer: (j, e) => { j.efecto(e.id, "confort", 6); j.efecto(e.id, "crecimiento", 2); j.prodExtra += 0.5;
+      return `Ordenador nuevo y pantalla grande para ${e.nombre}. Trabaja más rápido.`; },
+    leccion: "Tener buenas herramientas evita frustraciones y mejora la productividad." },
+  { id: "silla", cat: "confort", icono: "🪑", nombre: "Comprarle una silla ergonómica", coste: 250, personal: true, unaVez: true,
+    hacer: (j, e) => { j.efecto(e.id, "confort", 7); return `A ${e.nombre} ya no le duele la espalda.`; },
+    leccion: "Cuidar las condiciones de cada puesto evita el descontento." },
 
-  // Dinero
+  // ===== Dinero =====
   { id: "subida", cat: "dinero", icono: "📈", nombre: "Subir el sueldo a todos (+5%)", coste: 0, costeMensual: 600,
     hacer: j => { j.costeMensual += 600; j.efecto("todos", "dinero", 15); return "Todos encantados… este mes. Costará 600 € cada mes a partir de ahora."; },
     leccion: "El dinero motiva mucho al principio, pero el efecto se va pasando y el coste se queda para siempre." },
@@ -73,19 +96,26 @@ const ACCIONES = [
   { id: "beneficios", cat: "dinero", icono: "🤝", nombre: "Repartir beneficios", coste: 2500, minDinero: 12000,
     hacer: j => { j.efecto("todos", "dinero", 8); j.efecto("todos", "participacion", 4); return "El equipo siente que lo que gana la empresa también es suyo."; },
     leccion: "Repartir beneficios hace a los empleados partícipes de lo que se consigue entre todos." },
-  { id: "esop", cat: "dinero", icono: "📜", nombre: "Dar acciones de la startup", coste: 0, unaVez: true,
+  { id: "esop", cat: "dinero", icono: "📜", nombre: "Dar acciones de la startup", coste: 0, costeMensual: 200, unaVez: true,
     hacer: j => { j.flags.esop = true; j.costeMensual += 200; j.efecto("todos", "participacion", 6); j.efecto("todos", "dinero", 4);
       return "Ahora todos son un poco dueños. Repartir dividendos costará 200 € al mes."; },
     leccion: "Con un plan de acciones (ESOP) el empleado se siente propietario: motiva el dinero y también la pertenencia." },
-
-  // Tiempo y flexibilidad
-  { id: "flexpersona", cat: "flexibilidad", icono: "🧩", nombre: "Adaptarle el horario", coste: 0, personal: true,
+  { id: "subidaP", cat: "dinero", icono: "💰", nombre: "Subirle el sueldo", coste: 0, costeMensual: 150, personal: true,
+    hacer: (j, e) => { j.costeMensual += 150; j.efecto(e.id, "dinero", 15); return `${e.nombre} está encantado con su nómina. Costará 150 € al mes.`; },
+    leccion: "A quien más valora el dinero, más le motiva. Pero el efecto se va pasando y el gasto se queda." },
+  { id: "bonoP", cat: "dinero", icono: "🎁", nombre: "Darle un bono por su trabajo", coste: 500, personal: true,
     hacer: (j, e) => {
-      if (j.flags.horario || e.flexible) { j.efecto(e.id, "flexibilidad", 2); return `${e.nombre} ya tiene un horario flexible.`; }
-      e.flexible = true; j.efecto(e.id, "flexibilidad", 9);
-      return `${e.nombre} ahora entra y sale cuando mejor le viene.`;
+      if (j.flags.dpo || e.dpo) { j.efecto(e.id, "dinero", 10); j.efecto(e.id, "reconocimiento", 4); return `${e.nombre} ha cumplido sus objetivos y lo ve como un premio justo.`; }
+      j.efecto(e.id, "dinero", 8); j.efecto(j.presentes().filter(x => x.id !== e.id).map(x => x.id), "reconocimiento", -1);
+      return `${e.nombre} lo agradece, pero los demás se preguntan por qué a él y no a ellos.`;
     },
-    leccion: "Adaptar el horario a una persona responde a su situación concreta. Cada empleado tiene necesidades distintas." },
+    leccion: "Un bono individual motiva si se sabe qué hay que conseguir para ganarlo. Si no, parece un favor." },
+  { id: "ascenso", cat: "dinero", icono: "🏅", nombre: "Ascenderle", coste: 0, costeMensual: 250, personal: true, unaVez: true,
+    hacer: (j, e) => { j.costeMensual += 250; j.efecto(e.id, "dinero", 8); j.efecto(e.id, "crecimiento", 8); j.efecto(e.id, "reconocimiento", 5);
+      return `${e.nombre} estrena puesto y responsabilidades. Costará 250 € al mes.`; },
+    leccion: "La promoción debe corresponderse con los méritos: así se retiene a los mejores." },
+
+  // ===== Tiempo y flexibilidad =====
   { id: "horario", cat: "flexibilidad", icono: "🕘", nombre: "Horario flexible para todos", coste: 0, unaVez: true,
     hacer: j => { j.flags.horario = true; j.efecto("todos", "flexibilidad", 8); return "Cada uno entra y sale dentro de una franja. Menos estrés y menos retrasos."; },
     leccion: "Con horario flexible cada persona organiza mejor su día: baja el estrés y el absentismo." },
@@ -95,10 +125,27 @@ const ACCIONES = [
     leccion: "El teletrabajo funciona si hay buena conexión y comunicación con la empresa." },
   { id: "semana", cat: "flexibilidad", icono: "📅", nombre: "Semana comprimida (viernes tarde libre)", coste: 0, unaVez: true,
     hacer: j => { j.flags.semana = true; j.efecto("todos", "flexibilidad", 6); j.prodExtra -= 3;
-      return "Les encanta. Pero los clientes llaman el viernes por la tarde y no hay nadie."; },
+      return "Les encanta. Pero los clientes piden croquetas el viernes por la tarde y no hay nadie."; },
     leccion: "La semana comprimida gusta mucho, pero es difícil en empresas que atienden al cliente." },
+  { id: "flexpersona", cat: "flexibilidad", icono: "🧩", nombre: "Adaptarle el horario", coste: 0, personal: true,
+    hacer: (j, e) => {
+      if (j.flags.horario || e.flexible) { j.efecto(e.id, "flexibilidad", 2); return `${e.nombre} ya tiene un horario flexible.`; }
+      e.flexible = true; j.efecto(e.id, "flexibilidad", 9);
+      return `${e.nombre} ahora entra y sale cuando mejor le viene.`;
+    },
+    leccion: "Adaptar el horario a una persona responde a su situación concreta. Cada empleado tiene necesidades distintas." },
+  { id: "teleP", cat: "flexibilidad", icono: "🏡", nombre: "Dejarle teletrabajar", coste: 300, personal: true, unaVez: true,
+    hacer: (j, e) => {
+      if (j.flags.teletrabajo) { j.efecto(e.id, "flexibilidad", 2); return `${e.nombre} ya puede teletrabajar como todos.`; }
+      j.efecto(e.id, "flexibilidad", 8); if (e.id === "carmen") j.efecto("carmen", "participacion", -3);
+      return `${e.nombre} trabajará desde casa dos días a la semana.`;
+    },
+    leccion: "El teletrabajo encaja con unas personas mejor que con otras." },
+  { id: "diaLibre", cat: "flexibilidad", icono: "🌴", nombre: "Darle un día libre", coste: 0, personal: true,
+    hacer: (j, e) => { j.efecto(e.id, "flexibilidad", 5); j.prodExtra -= 0.3; return `${e.nombre} se toma el día para sus cosas.`; },
+    leccion: "El tiempo libre también es una recompensa, aunque ese día no se produce." },
 
-  // Participación
+  // ===== Participación =====
   { id: "dpo", cat: "participacion", icono: "📋", nombre: "Fijar objetivos con cada persona", coste: 0, unaVez: true,
     hacer: j => { j.flags.dpo = true; j.efecto("todos", "participacion", 6); return "Cada uno ha pactado sus objetivos contigo. Ahora saben cómo se les va a valorar."; },
     leccion: "Dirección por objetivos (DPO): el empleado participa en fijar sus metas y sabe de antemano cómo se le evaluará." },
@@ -123,8 +170,28 @@ const ACCIONES = [
       return j.veces.kickoff === 1 ? "Explicas los planes del año y todos saben hacia dónde vais." : "Otra charla… ya se la saben.";
     },
     leccion: "Comunicar con claridad qué se espera y hacia dónde va la empresa es parte de un buen liderazgo." },
+  { id: "buzon", cat: "participacion", icono: "📮", nombre: "Buzón de ideas", coste: 100, unaVez: true,
+    hacer: j => { j.flags.buzon = true; j.efecto("todos", "participacion", 4); return "Llegan ideas de todo tipo… hasta una croqueta de chocolate."; },
+    leccion: "Dar un canal para proponer mejoras estimula la creatividad del equipo." },
+  { id: "asamblea", cat: "participacion", icono: "🙋", nombre: "Decidir algo juntos en una reunión", coste: 0,
+    hacer: j => { j.veces.asamblea = (j.veces.asamblea || 0) + 1; const f = j.veces.asamblea <= 3 ? 1 : 0.4;
+      j.efecto("todos", "participacion", 4 * f); return f === 1 ? "El equipo vota el sabor de croqueta del mes." : "Otra votación… empiezan a pensar que no te decides."; },
+    leccion: "Implicar al equipo en las decisiones que le afectan aumenta su compromiso." },
+  { id: "dpoP", cat: "participacion", icono: "🎯", nombre: "Fijar sus objetivos con él/ella", coste: 0, personal: true, unaVez: true,
+    hacer: (j, e) => { e.dpo = true; j.efecto(e.id, "participacion", 8); return `${e.nombre} sabe exactamente qué se espera y cómo se le valorará.`; },
+    leccion: "Dirección por objetivos: el colaborador participa en fijar sus metas con su responsable." },
+  { id: "opinion", cat: "participacion", icono: "🗣️", nombre: "Pedirle opinión sobre una decisión", coste: 0, personal: true,
+    hacer: (j, e) => { j.efecto(e.id, "participacion", 6); return `${e.nombre} se siente escuchado y aporta una buena idea.`; },
+    leccion: "Cuando el trabajador participa, se siente parte de la empresa." },
 
-  // Crecer en el puesto (personal)
+  // ===== Crecer en el puesto =====
+  { id: "formacionE", cat: "crecimiento", icono: "🏫", nombre: "Formación para todo el equipo", coste: 3000, unaVez: true,
+    hacer: j => { j.presentes().forEach(e => (e.formado = true)); j.efecto("todos", "crecimiento", 8); j.prodExtra += 1;
+      return "Todo el equipo hace un curso de atención al cliente y nuevas tecnologías."; },
+    leccion: "La formación beneficia al trabajador y a la empresa." },
+  { id: "rotacion", cat: "crecimiento", icono: "🔀", nombre: "Rotación de puestos", coste: 0, unaVez: true,
+    hacer: j => { j.efecto("todos", "crecimiento", 4); j.prodExtra -= 1; return "Cada uno pasa unos días en el puesto de otro. Se entienden mejor, aunque al principio van más lentos."; },
+    leccion: "Variar las tareas reduce la monotonía (enriquecimiento horizontal)." },
   { id: "formacion", cat: "crecimiento", icono: "🎓", nombre: "Pagarle un curso", coste: 1000, personal: true,
     hacer: (j, e) => { e.formado = true; j.efecto(e.id, "crecimiento", 10); return `${e.nombre} se apunta al curso con muchas ganas.`; },
     leccion: "Facilitar la formación es bueno para el trabajador y para la empresa." },
@@ -138,12 +205,23 @@ const ACCIONES = [
     hacer: (j, e) => { const ya = e.enriquecido; e.enriquecido = true; j.efecto(e.id, "crecimiento", ya ? 3 : 10);
       return ya ? `${e.nombre} ya lleva su propio trabajo.` : `${e.nombre} ahora planifica y revisa su propio trabajo.`; },
     leccion: "Enriquecer el puesto es dar al trabajador planificación, control y libertad sobre su trabajo." },
+  { id: "mentor", cat: "crecimiento", icono: "🧑‍🏫", nombre: "Ponerle un mentor", coste: 0, personal: true, unaVez: true,
+    hacer: (j, e) => { j.efecto(e.id, "crecimiento", 6); if (e.id !== "carmen") j.efecto("carmen", "reconocimiento", 3);
+      return e.id === "carmen" ? "Carmen aprende de Dani a usar la app nueva. ¡Al revés también funciona!" : `Carmen le enseña a ${e.nombre} todos sus trucos.`; },
+    leccion: "Aprender de los compañeros con experiencia ayuda a crecer y reconoce al que enseña." },
 
-  // Liderazgo (personal)
+  // ===== Liderazgo =====
+  { id: "reconocerE", cat: "reconocimiento", icono: "🙌", nombre: "Felicitar al equipo en una reunión", coste: 0,
+    hacer: j => { j.veces.felicitar = (j.veces.felicitar || 0) + 1; const f = j.veces.felicitar <= 2 ? 1 : 0.4;
+      j.efecto("todos", "reconocimiento", 4 * f); return f === 1 ? "«Este mes habéis vendido más croquetas que nunca». Sonrisas." : "Otra vez la misma charla… pierde fuerza."; },
+    leccion: "Reconocer el esfuerzo del grupo motiva, pero repetido sin motivo pierde valor." },
+  { id: "comida", cat: "reconocimiento", icono: "🍽️", nombre: "Comida de equipo", coste: 500,
+    hacer: j => { j.efecto("todos", "participacion", 3); j.efecto("todos", "reconocimiento", 2); return "Comida juntos (sin croquetas, por una vez)."; },
+    leccion: "Compartir tiempo fuera del trabajo refuerza el sentido de pertenencia." },
   { id: "hablar", cat: "reconocimiento", icono: "💬", nombre: "Hablar a solas", coste: 0, personal: true,
-    hacer: (j, e) => { const nuevo = !e.conocido; e.conocido = true; j.efecto(e.id, "reconocimiento", 3);
+    hacer: (j, e) => { const nuevo = !e.conocido; e.conocido = true; j.efecto(e.id, "reconocimiento", nuevo ? 3 : 1);
       const top = j.loQueMasValora(e);
-      return nuevo ? `Te cuenta lo que le importa. Ahora sabes que a ${e.nombre} lo que más le motiva es: ${top}.` : `${e.nombre} agradece que le escuches.`; },
+      return nuevo ? `Te cuenta lo que le importa. Ahora sabes que a ${e.nombre} lo que más le motiva es: ${top}.` : `${e.nombre} agradece que le escuches. Ya sabes que lo que más le motiva es: ${top}.`; },
     leccion: "Cada persona necesita cosas distintas. Para motivar hay que conocer a tu equipo." },
   { id: "reconocer", cat: "reconocimiento", icono: "👏", nombre: "Reconocer su trabajo delante de todos", coste: 0, personal: true,
     hacer: (j, e) => { const reciente = e.ultimoReconocimiento && j.mes - e.ultimoReconocimiento < 2; e.ultimoReconocimiento = j.mes;
@@ -237,6 +315,16 @@ const SITUACIONES = [
     texto: "La competencia le ofrece a Marta un 20 % más de sueldo. Es la que más vende y lo sabe.",
     antes: j => j.efecto("marta", "dinero", -12),
     variantes: [
+      { si: j => j.fel(j.emp("marta")) >= 72, titulo: "Marta dice que no", quien: "marta",
+        nota: "Marta está tan contenta en Croqueta Labs que ni se plantea irse.",
+        antes: j => {},
+        texto: "La competencia le ofrece a Marta un 20 % más de sueldo. Ella te lo cuenta riéndose: «¿Irme yo? Ni loca».",
+        opciones: [
+          { texto: "Agradecérselo con un bono", coste: 600, hacer: j => { j.efecto("marta", "dinero", 8); j.efecto("marta", "reconocimiento", 4); },
+            resultado: "Marta lo celebra invitando a croquetas a todo el equipo.", leccion: "Un equipo motivado es la mejor forma de retener el talento." },
+          { texto: "Darle las gracias y seguir", coste: 0, hacer: j => { j.efecto("marta", "reconocimiento", 3); },
+            resultado: "Marta sigue a lo suyo, vendiendo como nunca.", leccion: "Cuando la motivación está cuidada, las ofertas de fuera tientan menos." },
+        ] },
       { si: j => j.flags.bono && j.flags.dpo, titulo: "Una oferta para Marta", quien: "marta",
         nota: "Como Marta ya tiene objetivos claros y bono por cumplirlos, la oferta le tienta menos.",
         antes: j => j.efecto("marta", "dinero", -4),
@@ -260,7 +348,7 @@ const SITUACIONES = [
     ] },
 
   { mes: 5, titulo: "Ideas en la máquina de café", quien: "omar",
-    texto: "Omar y Dani han pensado una forma de repartir el trabajo que ahorraría horas a todos. Te lo cuentan con ilusión.",
+    texto: "Omar y Dani han pensado una forma de organizar los pedidos de la app que ahorraría horas a todos. Te lo cuentan con ilusión.",
     opciones: [
       { texto: "Escucharles y aplicar la idea", coste: 0, hacer: j => { j.efecto(["omar", "dani"], "participacion", 10); j.efecto("todos", "participacion", 3); j.prodExtra += 2; },
         resultado: "La idea funciona. Omar y Dani se sienten parte de la empresa.", leccion: "Estimular la creatividad y aplicar las propuestas del equipo motiva muchísimo." },
@@ -318,14 +406,25 @@ const SITUACIONES = [
         resultado: "Carmen cuenta los días que le quedan.", leccion: "Cada persona tiene necesidades distintas según su momento vital." },
     ] },
 
-  { mes: 8, titulo: "¡Proyecto urgente!", quien: "marta",
-    texto: "Marta ha cerrado un cliente grande que necesita un trabajo enorme para final de mes. Pagaría muy bien.",
+  { mes: 8, titulo: "¡Pedido gigante!", quien: "marta",
+    texto: "Marta ha cerrado un trato con una cadena de supermercados: quieren 10.000 croquetas para final de mes. Pagarían muy bien.",
+    variantes: [
+      { si: j => j.media() >= 62, titulo: "¡Pedido gigante!", quien: "marta",
+        nota: "Como el equipo está motivado, se ofrecen voluntarios antes de que se lo pidas.",
+        texto: "Una cadena de supermercados quiere 10.000 croquetas para final de mes. El equipo dice: «¡Lo sacamos!».",
+        opciones: [
+          { texto: "Aceptar y premiar el esfuerzo después", coste: 800, hacer: j => { j.ingresar(3500); j.efecto("todos", "reconocimiento", 4); },
+            resultado: "Sale perfecto (+3.500 €) y el premio les sabe a gloria.", leccion: "Reconocer el esfuerzo extra mantiene la motivación alta." },
+          { texto: "Aceptar sin más", coste: 0, hacer: j => { j.ingresar(3500); j.efecto("todos", "flexibilidad", -3); },
+            resultado: "Sale bien (+3.500 €), aunque acaban cansados y nadie dice ni gracias.", leccion: "No reconocer un esfuerzo extra desgasta, incluso a un equipo motivado." },
+        ] },
+    ],
     opciones: [
-      { texto: "Horas extra obligatorias para todos", coste: 0, hacer: j => { j.dinero += 3500; j.efecto("todos", "flexibilidad", -8); },
+      { texto: "Horas extra obligatorias para todos", coste: 0, hacer: j => { j.ingresar(3500); j.efecto("todos", "flexibilidad", -8); },
         resultado: "Llegáis a tiempo (+3.500 €), pero el equipo acaba agotado.", leccion: "Exprimir al equipo da dinero a corto plazo y lo quema a largo." },
-      { texto: "Pedir voluntarios y pagar las horas extra", coste: 1500, hacer: j => { j.dinero += 3500; j.efecto("todos", "dinero", 5); },
+      { texto: "Pedir voluntarios y pagar las horas extra", coste: 1500, hacer: j => { j.ingresar(3500); j.efecto("todos", "dinero", 5); },
         resultado: "Llegáis a tiempo (+3.500 €). Quien quiso, ganó un extra.", leccion: "Recompensar el esfuerzo extra de forma justa mantiene la motivación." },
-      { texto: "Que el equipo decida cómo organizarse", coste: 0, hacer: j => { j.dinero += 3000; j.efecto("todos", "participacion", 6); },
+      { texto: "Que el equipo decida cómo organizarse", coste: 0, hacer: j => { j.ingresar(3000); j.efecto("todos", "participacion", 6); },
         resultado: "Se reparten el trabajo a su manera y lo sacan (+3.000 €).", leccion: "Equipos autónomos: se responsabilizan de una tarea completa y rinden cuentas." },
       { texto: "Rechazar el proyecto", coste: 0, hacer: j => { j.efecto("marta", "reconocimiento", -8); },
         resultado: "Marta no entiende por qué le has hecho perder su mejor venta.", leccion: "No decidir también tiene consecuencias." },
@@ -338,7 +437,7 @@ const SITUACIONES = [
         nota: "Como ya le pagaste un curso a Dani, vuelve con muchas ideas nuevas.",
         texto: "Dani propone una campaña en redes sociales con lo que ha aprendido.",
         opciones: [
-          { texto: "Dejar que la lleve él", coste: 300, hacer: j => { j.efecto("dani", "crecimiento", 8); j.efecto("dani", "participacion", 4); j.dinero += 1500; },
+          { texto: "Dejar que la lleve él", coste: 300, hacer: j => { j.efecto("dani", "crecimiento", 8); j.efecto("dani", "participacion", 4); j.ingresar(1500); },
             resultado: "La campaña funciona: llegan clientes nuevos (+1.500 €).", leccion: "La formación beneficia al trabajador y a la empresa." },
           { texto: "Ahora no toca", coste: 0, hacer: j => { j.efecto("dani", "crecimiento", -6); },
             resultado: "Dani se pregunta para qué hizo el curso.", leccion: "Formar y no dejar aplicar lo aprendido desmotiva." },
@@ -354,7 +453,7 @@ const SITUACIONES = [
     ] },
 
   { mes: 10, titulo: "Marta quiere liderar", quien: "marta",
-    texto: "La startup crece y Marta quiere coordinar a un pequeño equipo. ¿Está preparada?",
+    texto: "Croqueta Labs crece y Marta quiere coordinar a un pequeño equipo. ¿Está preparada?",
     variantes: [
       { si: j => j.flags["360"], titulo: "Marta quiere liderar", quien: "marta",
         nota: "Como ya hiciste una evaluación 360°, sabes cómo ven a Marta sus compañeros: muy buena vendiendo, pero le cuesta escuchar.",
@@ -399,6 +498,19 @@ const SITUACIONES = [
 
   { mes: 12, titulo: "¡Llega la Navidad!", quien: "dani",
     texto: "Último mes del año. El equipo espera algo especial.",
+    variantes: [
+      { si: j => j.dinero >= 15000, titulo: "¡Año récord!", quien: "dani",
+        nota: "Croqueta Labs ha ganado mucho dinero este año y el equipo lo sabe.",
+        texto: "Es Navidad y las cuentas salen muy bien. El equipo se pregunta si verá algo de ese éxito.",
+        opciones: [
+          { texto: "Repartir parte de los beneficios", coste: 3000, hacer: j => { j.efecto("todos", "dinero", 8); j.efecto("todos", "participacion", 5); },
+            resultado: "Cada uno recibe una parte de lo ganado. Se sienten parte del éxito.", leccion: "Repartir beneficios hace a los empleados partícipes de lo conseguido." },
+          { texto: "Fiesta de Navidad por todo lo alto", coste: 1500, hacer: j => { j.efecto("todos", "reconocimiento", 6); j.efecto("todos", "participacion", 3); },
+            resultado: "Cena, karaoke y croquetas de todos los sabores.", leccion: "Celebrar juntos refuerza la pertenencia." },
+          { texto: "Guardarlo todo para la empresa", coste: 0, hacer: j => { j.efecto("todos", "reconocimiento", -6); },
+            resultado: "Las caras lo dicen todo: «¿Y nosotros qué?».", leccion: "Si el éxito no se comparte, el equipo se siente utilizado." },
+        ] },
+    ],
     opciones: [
       { texto: "Fiesta de Navidad", coste: 1200, hacer: j => { j.efecto("todos", "reconocimiento", 5); j.efecto("todos", "participacion", 3); },
         resultado: "Cena, karaoke y amigo invisible. Gran final de año.", leccion: "Celebrar juntos refuerza la pertenencia." },
