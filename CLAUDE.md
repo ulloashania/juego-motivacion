@@ -8,6 +8,7 @@ Proyecto personal de Shania (no de Gorditos SL). Si Ricardo se apunta más adela
 
 - Web estática sin instalar nada: `index.html`, `estilos.css`, `datos.js` (todo el contenido: empleados, acciones, situaciones, textos de teoría) y `juego.js` (motor y pantalla).
 - Para cambiar textos, costes o efectos se toca solo `datos.js`.
+- Al cambiar un `.js` o `.css`, subir el número `?v=` en `index.html` y `movil.html`: si no, los móviles siguen usando la versión vieja guardada.
 - Para verla: abrir `index.html` en el navegador (no necesita servidor).
 - Ideas clave del juego, sacadas del tema:
   - Oficina y comodidad (calefacción, aire acondicionado, café) solo quitan el descontento: no suben a nadie por encima de 60 (factores de higiene de Herzberg).
