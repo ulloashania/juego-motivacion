@@ -22,7 +22,15 @@
   - [x] Informe final con indicadores, gráficos y análisis (hecha 29/11/2026, Claude)
   - [x] Más situaciones que cambian según lo hecho antes (hecha 29/11/2026, Claude)
   Para Shania: jugar otro año y decir qué tal
-- [ ] Publicar el juego con un enlace y un QR para la clase
+- [x] Publicar el juego con un enlace y un QR para la clase (hecha 29/11/2026, Claude)
+- [ ] Modo grupo: cada alumno vota desde el móvil
+  Shania: «cuando empieza el juego… un QR y la gente entra con ese QR… la persona que está controlando el juego, que va a ser Isabella… decide lo que va a hacer… la gente va a votar… al final… cuál hubiera sido su resultado final si hubiera hecho las cosas como él había marcado… quiero que tengas las dos opciones… jugar en grupo o jugar en individual».
+  - [x] Pantalla de inicio con las dos opciones: en grupo o con una pantalla (hecha 29/11/2026, Claude)
+  - [x] Sala con QR y código, y página del móvil para entrar con el nombre (hecha 29/11/2026, Claude)
+  - [x] Votar las acciones que propone Isabella y la situación de cada mes (hecha 29/11/2026, Claude)
+  - [x] Resultado personal de cada alumno: la partida con lo que votó él, comparada con la de la clase (hecha 29/11/2026, Claude)
+  - [ ] Conectar con Firebase para que funcione con móviles de verdad
+  Para Shania: aceptar las condiciones de Firebase y probarlo con dos o tres móviles
 
 ## Shania
 
@@ -51,3 +59,4 @@
 
 - 29/11/2026: empieza el proyecto. Proyecto personal de Shania para la clase de su prima Isabella.
 - 29/11/2026: se juega entre toda la clase en 24 minutos (2 por mes), con una startup de 6 personas.
+- 29/11/2026: idea de Ricardo: modo grupo tipo Kahoot, con votos desde el móvil por Firebase. El juego con una pantalla se queda igual.

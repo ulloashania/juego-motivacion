@@ -325,13 +325,21 @@ function elegirPersona(a) {
   $("#cancelar").onclick = cerrarVentana;
 }
 
-function ejecutarAccion(a, e) {
+// Lo que hace una acción en las cuentas y en el equipo, sin pantalla (sirve también para las partidas "en la sombra" del modo grupo).
+function hacerAccion(a, e) {
   gastar(a.coste, a.cat);
   if (e) { (e.hechas ||= new Set()).add(a.id); j.usadasMes.add(a.id + ":" + e.id); }
   else { j.hechas.add(a.id); j.usadasMes.add(a.id); }
-  const { texto, cambios } = aplicar(() => a.hacer(j, e));
+  return aplicar(() => a.hacer(j, e));
+}
+
+function ejecutarAccion(a, e, { votado = false, antes = "" } = {}) {
+  // En modo grupo, la clase vota antes de hacer nada
+  if (!votado && typeof Grupo !== "undefined" && Grupo.activo) return Grupo.proponerAccion(a, e);
+  const { texto, cambios } = hacerAccion(a, e);
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.anotarAccion(a, e);
   pintarTodo(); mostrarGlobos(cambios);
-  ventana(`<h2>${iconoAccion(a)} ${a.nombre}${e ? ` · ${e.nombre}` : ""}</h2><p class="grande">${texto}</p>${textoCambios(cambios)}
+  ventana(`${antes}<h2>${iconoAccion(a)} ${a.nombre}${e ? ` · ${e.nombre}` : ""}</h2><p class="grande">${texto}</p>${textoCambios(cambios)}
     <div class="leccion"><b>💡 Lo que dice la teoría</b>${a.leccion}</div>
     <div class="botones"><button class="boton" id="vale">¡Vale!</button></div>`);
   $("#vale").onclick = cerrarVentana;
@@ -365,19 +373,25 @@ function situacionDelMes() {
   return { ...elegida, antes: v ? v.antes : s.antes, opciones: elegida.opciones.filter(o => !o.si || o.si(j)) };
 }
 
-function empezarMes() {
+// Prepara el mes sin pantalla: devuelve la situación que toca (o null si es un mes tranquilo).
+function prepararMes() {
   j.avisoTiempo = ""; j.gastoMes = 0; j.ingresoExtraMes = 0; j.usadasMes = new Set();
   j.cajaInicio = j.dinero;
   j.inicioMes = Object.fromEntries(j.empleados.map(e => [e.id, j.fel(e)]));
+  const s = situacionDelMes();
+  if (!s || !j.emp(s.quien)?.presente) return (j.pendiente = null);
+  if (s.antes) aplicar(() => s.antes(j));
+  return (j.pendiente = s);
+}
+
+function empezarMes() {
+  const s = prepararMes();
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.empiezaMes();
   arrancarCrono();
   pintarTodo();
-  const s = situacionDelMes();
-  if (!s || !j.emp(s.quien)?.presente) return ventana(`<h2>${MESES[j.mes - 1]}: un mes tranquilo</h2><p>No pasa nada especial. Aprovechad para hacer acciones.</p>
+  if (!s) return ventana(`<h2>${MESES[j.mes - 1]}: un mes tranquilo</h2><p>No pasa nada especial. Aprovechad para hacer acciones.</p>
     <div class="botones"><button class="boton" id="vale">A trabajar</button></div>`), ($("#vale").onclick = cerrarVentana);
-
-  if (s.antes) aplicar(() => s.antes(j));
-  j.pendiente = s;
-  pintarTodo();
+  if (typeof Grupo !== "undefined" && Grupo.activo) return Grupo.votarSituacion(s);
   const e = j.emp(s.quien);
   ventana(`<div class="etiqueta">${MESES[j.mes - 1]} · Situación del mes</div>
     <div class="escena">${personaje(e, j.fel(e), { mesa: false })}<div class="bocadillo"><h2>${s.titulo}</h2><p>${s.texto}</p></div></div>
@@ -389,13 +403,19 @@ function empezarMes() {
   document.querySelectorAll(".opcion").forEach(b => (b.onclick = () => elegirOpcion(s, s.opciones[b.dataset.i])));
 }
 
-function elegirOpcion(s, o, { sinVentana = false } = {}) {
+function hacerOpcion(o) {
   j.pendiente = null;
-  const { cambios, cats } = aplicar(() => o.hacer(j));
-  gastar(o.coste, cats[0]);
+  const r = aplicar(() => o.hacer(j));
+  gastar(o.coste, r.cats[0]);
+  return r;
+}
+
+function elegirOpcion(s, o, { sinVentana = false, antes = "" } = {}) {
+  const { cambios } = hacerOpcion(o);
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.anotarOpcion(s, o);
   pintarTodo(); mostrarGlobos(cambios);
   if (sinVentana) return;
-  ventana(`<h2>${s.titulo}</h2><p class="elegido">Habéis elegido: <b>${o.texto}</b></p><p class="grande">${o.resultado}</p>${textoCambios(cambios)}
+  ventana(`${antes}<h2>${s.titulo}</h2><p class="elegido">Habéis elegido: <b>${o.texto}</b></p><p class="grande">${o.resultado}</p>${textoCambios(cambios)}
     <div class="leccion"><b>💡 Lo que dice la teoría</b>${o.leccion}</div>
     <div class="botones"><button class="boton" id="vale">Seguir</button></div>`);
   $("#vale").onclick = cerrarVentana;
@@ -424,6 +444,7 @@ function pintarCrono() {
 }
 function tiempoAgotado() {
   pararCrono();
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.seAcabaElTiempo(); // cierra la votación que hubiera abierta
   if (j.pendiente) {
     const s = j.pendiente, o = s.opciones[s.opciones.length - 1];
     elegirOpcion(s, o, { sinVentana: true });
@@ -432,8 +453,8 @@ function tiempoAgotado() {
   terminarMes();
 }
 
-function terminarMes() {
-  pararCrono(); pintarCrono();
+// Cierra el mes sin pantalla: cuentas, desgaste y quién se va.
+function cerrarMes() {
   const avisos = j.avisoTiempo ? [j.avisoTiempo] : [];
   // Condiciones de la oficina según la estación
   j.cambios = {};
@@ -468,9 +489,16 @@ function terminarMes() {
 
   const cambiosMes = {};
   j.empleados.forEach(e => { if (e.presente || seVan.includes(e)) cambiosMes[e.id] = j.fel(e) - j.inicioMes[e.id]; });
+  return { avisos, html, seVan, cambiosMes, quiebra: j.dinero < -5000 };
+}
+
+function terminarMes() {
+  pararCrono(); pintarCrono();
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.seAcabaElTiempo();
+  const { avisos, html, seVan, cambiosMes, quiebra } = cerrarMes();
+  if (typeof Grupo !== "undefined" && Grupo.activo) Grupo.cierraMes(quiebra);
   pintarTodo();
 
-  const quiebra = j.dinero < -5000;
   ventana(`<h2>Resumen de ${MESES[j.mes - 1].toLowerCase()}</h2>
     <div class="cuentas-mes"><div>${html}</div>
       <div class="caja-grande"><small>Caja al empezar el mes</small><b>${euros(j.cajaInicio)}</b><small>Caja al cerrar el mes</small><b class="${j.dinero < 0 ? "rojo" : ""}">${euros(j.dinero)}</b></div></div>
@@ -487,15 +515,23 @@ function terminarMes() {
 }
 
 // ---------- Informe final ----------
-function informeFinal(quiebra) {
-  pararCrono(); pintarCrono();
-  const H = j.historial, media = felicidadMedia(), quedan = j.presentes().length;
+// Resumen del año de la partida actual (j): medalla y números clave.
+function resultadoFinal(quiebra) {
+  const media = felicidadMedia(), quedan = j.presentes().length;
   let medalla, titulo;
   if (quiebra) { medalla = "quiebra"; titulo = "La empresa ha quebrado"; }
   else if (media >= 72 && quedan === EMPLEADOS.length) { medalla = "trofeo"; titulo = "¡Líderes de 10!"; }
   else if (media >= 60) { medalla = "plata"; titulo = "Buenos líderes"; }
   else if (media >= 45) { medalla = "bronce"; titulo = "Vais por buen camino"; }
   else { medalla = "quemado"; titulo = "Equipo quemado"; }
+  return { medalla, titulo, media, quedan, caja: j.dinero, beneficio: j.dinero - DINERO_INICIAL };
+}
+
+function informeFinal(quiebra) {
+  pararCrono(); pintarCrono();
+  const H = j.historial;
+  const { medalla, titulo, media, quedan } = resultadoFinal(quiebra);
+  const extraGrupo = typeof Grupo !== "undefined" && Grupo.activo ? Grupo.final(quiebra) : "";
 
   const suma = k => H.reduce((s, h) => s + h[k], 0);
   const ingresos = suma("ingresos"), gastos = suma("gastos"), beneficio = j.dinero - DINERO_INICIAL;
@@ -539,6 +575,7 @@ function informeFinal(quiebra) {
       <div><small>Siguen en el equipo</small><b>${quedan} de ${EMPLEADOS.length}</b></div>
     </div>
 
+    ${extraGrupo}
     <h3>Análisis</h3><ul class="notas">${analisis.map(a => `<li>${a}</li>`).join("")}</ul>
 
     <div class="graficos">
@@ -575,6 +612,7 @@ function informeFinal(quiebra) {
 // ---------- Inicio ----------
 function inicio() {
   pararCrono();
+  if (typeof Grupo !== "undefined") Grupo.salir();
   nuevaPartida(); pintarTodo();
   ventana(`<div class="portada"><div class="logo">${logo()}</div><h1>${EMPRESA.nombre}</h1><p class="lema">«${EMPRESA.lema}»</p>
     <p class="grande">Acabáis de montar ${EMPRESA.descripcion}. Sois el equipo directivo y tenéis ${EMPLEADOS.length} empleados. Vuestra misión: que estén motivados durante los próximos 12 meses sin arruinar la empresa. Decidís entre toda la clase.</p>
@@ -586,8 +624,12 @@ function inicio() {
       <div>💶 Mirad <b>las cuentas</b>: un equipo feliz vende más croquetas.</div>
       <div>🚪 Si alguien está muy descontento, <b>se irá</b>.</div>
     </div>
-    <div class="botones"><button class="boton" id="empezar">¡Empezar!</button></div></div>`, "grande-v");
+    <div class="modos">
+      <button class="modo" id="en-grupo"><b>📱 Jugar en grupo</b><small>Cada alumno entra con su móvil escaneando un QR y vota las decisiones. Al final, cada uno ve qué habría pasado si se hubiera hecho lo que votó.</small></button>
+      <button class="modo" id="empezar"><b>🖥️ Jugar con una pantalla</b><small>Se decide todo en voz alta y se toca en esta pantalla.</small></button>
+    </div></div>`, "grande-v");
   $("#empezar").onclick = () => { cerrarVentana(); empezarMes(); };
+  $("#en-grupo").onclick = () => Grupo.abrirSala();
 }
 
 $("#terminar").onclick = () => { if (confirm("¿Cerrar ya este mes?")) terminarMes(); };

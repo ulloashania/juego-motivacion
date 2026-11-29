@@ -1,0 +1,73 @@
+:root {
+  --tinta: #3a2a20; --crema: #fff1d9; --croqueta: #f0913a; --menta: #9fdccb;
+  --bien: #4caf6a; --regular: #f2b134; --mal: #e2574c; --acento: #ff7a59;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Fredoka", system-ui, sans-serif; color: var(--tinta); font-size: 17px; line-height: 1.35;
+  background: var(--crema) radial-gradient(#f5dcb2 1.6px, transparent 1.6px) 0 0 / 20px 20px; min-height: 100vh;
+}
+button, input { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0 0 .35em; line-height: 1.15; }
+small { display: block; opacity: .75; font-size: .82em; }
+p { margin: .3em 0 .6em; }
+
+.arriba { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 8px 14px;
+  background: linear-gradient(#ffd9a3, #ffc98a); border-bottom: 3px solid var(--tinta); }
+.arriba img { width: 44px; height: 44px; }
+.arriba b { font-size: 1.15em; }
+
+main { padding: 14px; max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+.tarjeta { background: #fff; border: 3px solid var(--tinta); border-radius: 18px; padding: 14px; box-shadow: 4px 4px 0 var(--tinta); }
+.pista { font-size: .88em; opacity: .75; }
+.centro { text-align: center; }
+.error { color: var(--mal); font-weight: 600; }
+.rojo { color: var(--mal); } .verde { color: var(--bien); }
+
+.boton { width: 100%; padding: 14px; border: 3px solid var(--tinta); border-radius: 14px; background: var(--croqueta);
+  font-weight: 700; font-size: 1.1em; box-shadow: 3px 3px 0 var(--tinta); cursor: pointer; }
+.boton:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+
+.entrar label { display: block; font-weight: 600; margin: 10px 0; }
+.entrar input { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 3px solid var(--tinta); border-radius: 12px; font-size: 1.1em; background: var(--crema); }
+.entrar #sala { text-transform: uppercase; letter-spacing: .3em; text-align: center; font-weight: 700; }
+.sala b { font-size: 1.3em; letter-spacing: .15em; }
+
+/* Votación */
+.votacion { border-color: var(--acento); box-shadow: 4px 4px 0 var(--acento); animation: entra .35s ease-out; }
+@keyframes entra { from { transform: scale(.94); opacity: 0; } }
+.votacion .cabeza { display: flex; gap: 10px; align-items: center; }
+.votacion .cabeza img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.votacion .cabeza > div:not(.reloj) { flex: 1; }
+.votacion h2 { font-size: 1.25em; }
+.reloj { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center;
+  font-weight: 700; font-size: 1.35em; background: var(--menta); }
+.reloj.poco { background: var(--mal); color: #fff; }
+.opciones { display: grid; gap: 10px; margin: 10px 0 4px; }
+.opcion { text-align: left; padding: 14px; border: 3px solid var(--tinta); border-radius: 14px; background: var(--crema);
+  box-shadow: 3px 3px 0 var(--tinta); cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: center; font-weight: 600; }
+.opcion small { flex: none; font-weight: 500; }
+.opcion.elegida { background: var(--croqueta); }
+.opcion.elegida span::before { content: "✓ "; }
+.opcion:disabled { opacity: .45; }
+.resultado b { font-size: 1.1em; }
+
+/* Cifras y equipo */
+.cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.cifras > div { background: var(--crema); border-radius: 12px; padding: 6px 4px; }
+.cifras b { font-size: 1.1em; }
+.equipo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+.equipo img { width: 100%; max-width: 80px; aspect-ratio: 416 / 512; object-fit: contain; display: block; margin: 0 auto; }
+.equipo b { display: block; font-size: .9em; }
+.equipo .ido { opacity: .5; }
+.fel { font-weight: 700; font-size: .9em; }
+.fel.bien { color: var(--bien); } .fel.regular { color: #c98a10; } .fel.mal { color: var(--mal); }
+.tuya { background: #f3fbf8; }
+
+/* Final */
+.frase { font-size: 1.15em; font-weight: 600; }
+.comparar { display: grid; gap: 12px; }
+.final-caja { text-align: center; background: var(--crema); border-radius: 14px; padding: 10px; }
+.final-caja img { width: 110px; height: 110px; object-fit: contain; display: block; margin: 4px auto; }
+.final-caja > b { display: block; font-size: 1.15em; margin-bottom: 8px; }
+.final-caja .cifras > div { background: #fff; }

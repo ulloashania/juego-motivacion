@@ -17,6 +17,10 @@ Proyecto personal de Shania (no de Gorditos SL). Si Ricardo se apunta más adela
   - El bono por objetivos solo es justo si antes se han fijado objetivos con cada persona.
   - Las situaciones del mes tienen `variantes` que leen lo ya hecho (si ya hay aire acondicionado, en julio se rompe en vez de pedir ponerlo). Toda situación nueva debe tener en cuenta las acciones que la contradigan.
   - Si se acaba el tiempo sin decidir, se aplica la última opción de la situación.
+- **Modo grupo** (idea de Ricardo, tipo Kahoot): al empezar se elige «Jugar en grupo» o «Jugar con una pantalla». En grupo, Isabella propone en la pantalla grande y los alumnos votan desde el móvil (`movil.html`, entran con QR y código de sala). Mayoría gana; empate en una acción = no; empate en una situación = decide Isabella; si nadie vota, la última opción.
+  - `grupo.js` (pantalla grande), `movil.js` + `movil.css` (móvil), `red.js` (conexión). Los votos van por Firebase Realtime Database (`config-firebase.js`). Sin internet, el modo con una pantalla funciona igual.
+  - Cada alumno tiene una partida "en la sombra" donde se hace lo que él votó (si no vota, lo que decida la clase). Al final, su móvil compara su resultado con el de la clase.
+  - Para probar sin Firebase: servidor local y `index.html?local` (los "móviles" son otras pestañas con `movil.html?sala=XXXX&local`).
 - Casi todo lo que se puede hacer para el equipo se puede hacer también con una sola persona (`personal: true`), porque cada una quiere cosas distintas.
 - Es una clase de Administración y Dirección de Empresas: el panel de cuentas (ventas, gastos fijos, gastos mensuales añadidos, gasto en acciones, resultado y caja) se ve siempre, y el informe final trae indicadores, gráficos y análisis.
 - Gráficos: SVG hecho a mano en `juego.js`, sin librerías. Azul `#2a78d6` y naranja `#eb6834` (paleta validada de la skill dataviz).
