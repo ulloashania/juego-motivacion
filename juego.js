@@ -1,9 +1,10 @@
 // Motor y pantalla del juego. El contenido (textos y números) está en datos.js.
 
-const DINERO_INICIAL = 15000;
-const GASTOS_FIJOS = 6000;      // alquiler, sueldos base, etc. cada mes
+const DINERO_INICIAL = 12000;
+const GASTOS_FIJOS = 4500;      // alquiler, sueldos base, etc. cada mes
 const PRODUCE_POR_PERSONA = 1500; // lo que aporta al mes una persona al 100 % de felicidad
 const PUNTOS_POR_MES = 2;
+const SEGUNDOS_POR_MES = 120;  // 2 minutos por mes: 12 meses = 24 minutos de juego
 const FUERZA = 0.6;          // cuánto suben las cosas buenas que se hacen para todo el equipo (dificultad)
 
 const QUE_VALORA = {
@@ -138,12 +139,15 @@ function pintarCabecera() {
   const estacion = [12, 1, 2].includes(j.mes) ? "❄️" : [6, 7, 8].includes(j.mes) ? "☀️" : [3, 4, 5].includes(j.mes) ? "🌸" : "🍂";
   $("#cabecera").innerHTML = `
     <div class="mes"><span class="estacion">${estacion}</span><div><b>${MESES[j.mes - 1]}</b><small>Mes ${j.mes} de 12</small></div></div>
+    <div class="crono" id="crono"><small>Tiempo del mes</small><b>—</b><button type="button" aria-label="Pausar o seguir">⏸</button></div>
     <div class="indicador"><small>Felicidad del equipo</small><div class="fila">${emojiFel(media)} <b>${media}%</b></div>${barra(media, 100, colorFel(media))}</div>
     <div class="indicador"><small>Productividad</small><div class="fila">⚙️ <b>${productividad()}%</b></div>${barra(productividad())}</div>
     <div class="indicador"><small>Dinero</small><div class="fila">💶 <b class="${j.dinero < 0 ? "rojo" : ""}">${euros(j.dinero)}</b></div>
       <small class="sub">Gastos fijos: ${euros(GASTOS_FIJOS + j.costeMensual)}/mes</small></div>
     <div class="indicador"><small>Equipo</small><div class="fila">👥 <b>${j.presentes().length} de ${EMPLEADOS.length}</b></div>
       <small class="sub">${j.idos.length ? j.idos.length + " se han ido" : "Nadie se ha ido"}</small></div>`;
+  $("#crono button").onclick = () => { if (!crono) return; j.pausado = !j.pausado; pintarCrono(); };
+  pintarCrono();
 }
 
 function pintarOficina() {
@@ -262,38 +266,85 @@ function abrirFicha(id) {
 }
 
 // ---------- Meses ----------
+// Elige la situación del mes teniendo en cuenta lo que ya se ha hecho antes.
+function situacionDelMes() {
+  const s = SITUACIONES.find(x => x.mes === j.mes);
+  if (!s) return null;
+  const v = (s.variantes || []).find(v => v.si(j));
+  const elegida = v || s;
+  return { ...elegida, antes: v ? v.antes : s.antes, opciones: elegida.opciones.filter(o => !o.si || o.si(j)) };
+}
+
 function empezarMes() {
   j.puntos = PUNTOS_POR_MES;
+  j.avisoTiempo = "";
   j.inicioMes = Object.fromEntries(j.empleados.map(e => [e.id, j.fel(e)]));
+  arrancarCrono();
   pintarTodo();
-  let s = SITUACIONES.find(x => x.mes === j.mes);
-  if (s && s.si && !s.si(j)) s = s.alternativa;
-  if (!s || !j.emp(s.quien)?.presente) return ventana(`<h2>${MESES[j.mes - 1]}: un mes tranquilo</h2><p>No pasa nada especial. Aprovecha tus acciones.</p>
+  const s = situacionDelMes();
+  if (!s || !j.emp(s.quien)?.presente) return ventana(`<h2>${MESES[j.mes - 1]}: un mes tranquilo</h2><p>No pasa nada especial. Aprovechad vuestras acciones.</p>
     <div class="botones"><button class="boton" id="vale">A trabajar</button></div>`), ($("#vale").onclick = cerrarVentana);
 
-  if (s.antes) s.antes(j);
+  if (s.antes) aplicar(() => s.antes(j));
+  j.pendiente = s;
   pintarTodo();
   const e = j.emp(s.quien);
   ventana(`<div class="etiqueta">${MESES[j.mes - 1]} · Situación del mes</div>
     <div class="escena">${personaje(e, j.fel(e), { mesa: false })}<div class="bocadillo"><h2>${s.titulo}</h2><p>${s.texto}</p></div></div>
-    <h3>¿Qué haces?</h3>
+    ${s.nota ? `<div class="nota">✅ ${s.nota}</div>` : ""}
+    <h3>¿Qué hacéis?</h3>
     <div class="opciones">${s.opciones.map((o, i) => `<button class="opcion" data-i="${i}" ${o.coste > 0 && o.coste > j.dinero ? "disabled" : ""}>
-      <span>${o.texto}</span><span class="precio">${o.coste ? euros(o.coste) : "Gratis"}</span></button>`).join("")}</div>`, "situacion");
+      <span>${o.texto}</span><span class="precio">${o.coste ? euros(o.coste) : "Gratis"}</span></button>`).join("")}</div>
+    <p class="pista">Si se acaba el tiempo sin decidir, pasará lo de la última opción.</p>`, "situacion");
   document.querySelectorAll(".opcion").forEach(b => (b.onclick = () => elegirOpcion(s, s.opciones[b.dataset.i])));
 }
 
-function elegirOpcion(s, o) {
+function elegirOpcion(s, o, { sinVentana = false } = {}) {
+  j.pendiente = null;
   j.dinero -= o.coste;
   const { cambios } = aplicar(() => o.hacer(j));
   pintarTodo(); mostrarGlobos(cambios);
-  ventana(`<h2>${s.titulo}</h2><p class="elegido">Has elegido: <b>${o.texto}</b></p><p class="grande">${o.resultado}</p>${textoCambios(cambios)}
+  if (sinVentana) return;
+  ventana(`<h2>${s.titulo}</h2><p class="elegido">Habéis elegido: <b>${o.texto}</b></p><p class="grande">${o.resultado}</p>${textoCambios(cambios)}
     <div class="leccion"><b>💡 Lo que dice la teoría</b>${o.leccion}</div>
     <div class="botones"><button class="boton" id="vale">Seguir</button></div>`);
-  $("#vale").onclick = () => { cerrarVentana(); if (!j.puntos) return; };
+  $("#vale").onclick = cerrarVentana;
+}
+
+// ---------- Temporizador ----------
+let crono = null;
+function arrancarCrono() {
+  pararCrono();
+  j.tiempo = SEGUNDOS_POR_MES; j.pausado = false;
+  crono = setInterval(() => {
+    if (j.pausado) return;
+    j.tiempo--;
+    pintarCrono();
+    if (j.tiempo <= 0) tiempoAgotado();
+  }, 1000);
+}
+function pararCrono() { if (crono) clearInterval(crono); crono = null; }
+function pintarCrono() {
+  const c = document.getElementById("crono");
+  if (!c) return;
+  const t = Math.max(0, j.tiempo || 0), m = Math.floor(t / 60), sg = String(t % 60).padStart(2, "0");
+  c.className = "crono" + (t <= 20 && crono ? " poco" : "") + (j.pausado ? " pausado" : "");
+  c.querySelector("b").textContent = crono ? `${m}:${sg}` : "—";
+  c.querySelector("button").textContent = j.pausado ? "▶" : "⏸";
+}
+function tiempoAgotado() {
+  pararCrono();
+  if (j.pendiente) {
+    const s = j.pendiente, o = s.opciones[s.opciones.length - 1];
+    elegirOpcion(s, o, { sinVentana: true });
+    j.avisoTiempo = `⏰ Se acabó el tiempo sin decidir «${s.titulo}». Pasó esto: ${o.resultado}`;
+  } else j.avisoTiempo = "⏰ ¡Se acabó el tiempo del mes!";
+  terminarMes();
 }
 
 function terminarMes() {
-  const avisos = [];
+  pararCrono(); pintarCrono();
+  const avisos = j.avisoTiempo ? [j.avisoTiempo] : [];
   // Condiciones de la oficina según la estación
   j.cambios = {};
   if ([12, 1, 2].includes(j.mes) && !j.flags.calefaccion) { j.efecto("todos", "confort", -3); avisos.push("❄️ Sin calefacción, el frío pasa factura."); }
@@ -367,17 +418,19 @@ function informeFinal(quiebra) {
     <h3>Para comentar en clase</h3><ol class="debate">${PREGUNTAS_DEBATE.map(p => `<li>${p}</li>`).join("")}</ol>
     <div class="botones"><button class="boton" id="otra">Jugar otra vez</button></div></div>`, "grande-v");
   $("#otra").onclick = () => { cerrarVentana(); inicio(); };
+  pararCrono(); pintarCrono();
 }
 
 // ---------- Inicio ----------
 function inicio() {
   nuevaPartida(); pintarTodo();
   ventana(`<div class="portada"><div class="logo">👔</div><h1>¡Jefe por un año!</h1>
-    <p class="grande">Acabas de llegar como responsable de un equipo de ${EMPLEADOS.length} personas. Tu misión: que estén motivadas durante los próximos 12 meses.</p>
+    <p class="grande">Acabáis de montar una startup con ${EMPLEADOS.length} personas. Vuestra misión: que estén motivadas durante los próximos 12 meses. Decidís entre toda la clase.</p>
     <div class="reglas">
-      <div>📅 <b>Cada mes</b> pasa algo y tendrás que decidir.</div>
-      <div>✋ Además, tienes <b>${PUNTOS_POR_MES} acciones</b> al mes para lo que quieras.</div>
-      <div>👆 <b>Toca a cada persona</b> para conocerla. No a todos les motiva lo mismo.</div>
+      <div>⏱️ <b>Cada mes dura ${SEGUNDOS_POR_MES / 60} minutos</b>. En total, ${(SEGUNDOS_POR_MES / 60) * 12} minutos de juego.</div>
+      <div>📅 <b>Cada mes</b> pasa algo y hay que decidir. Lo que hagáis cuenta para los meses siguientes.</div>
+      <div>✋ Además, tenéis <b>${PUNTOS_POR_MES} acciones</b> al mes para lo que queráis.</div>
+      <div>👆 <b>Tocad a cada persona</b> para conocerla. No a todos les motiva lo mismo.</div>
       <div>💶 Cuidado con el <b>dinero</b>: un equipo feliz produce más.</div>
       <div>🚪 Si alguien está muy descontento, <b>se irá</b>.</div>
     </div>

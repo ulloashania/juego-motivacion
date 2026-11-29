@@ -7,13 +7,19 @@
   - [ ] Pedir a Charles las ilustraciones de los 8 empleados y la oficina
   - [ ] Cambiar los dibujos sencillos por las ilustraciones
 - [ ] Ajustar contenido y dificultad con lo que digan Isabella y Shania
+- [ ] Segunda versión para jugar entre toda la clase
+  Shania: «la idea es jugarlo en conjunto toda la clase… 20 minutos y una clase de 30 personas».
+  - [x] Startup más pequeña: 6 personas en vez de 8 (hecha 29/11/2026, Claude)
+  - [x] Que las situaciones del mes tengan en cuenta lo que ya se hizo antes (hecha 29/11/2026, Claude)
+  - [x] 2 minutos por mes, 24 minutos en total (hecha 29/11/2026, Claude)
+  Para Shania: probarla en el proyector o en Sam y decir si las 2 acciones por mes encajan con el reloj
 - [ ] Publicar el juego con un enlace y un QR para la clase
 
 ## Shania
 
 - [ ] Probar el primer prototipo y decir qué cambiarías (abrir `index.html`)
 - [ ] Enseñárselo a Isabella y pasarle sus comentarios
-- [ ] Preguntar a Isabella cuándo es la clase y cómo van a jugar (cada alumno en su móvil, por grupos o todos juntos en el proyector)
+- [ ] Preguntar a Isabella cuándo es la clase
 - [ ] Decidir: ¿cómo se llama el juego?
   Opciones: ¡Jefe por un año!
 - [ ] Añadir este repo a Hive (github.com/settings/installations → Hive Ricardo → Select repositories → juego-motivacion)
@@ -30,3 +36,4 @@
 ## Registro
 
 - 29/11/2026: empieza el proyecto. Proyecto personal de Shania para la clase de su prima Isabella.
+- 29/11/2026: se juega entre toda la clase en 24 minutos (2 por mes), con una startup de 6 personas.
